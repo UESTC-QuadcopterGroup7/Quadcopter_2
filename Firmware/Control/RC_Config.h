@@ -8,7 +8,7 @@
 #define RC_CONFIG_H
 
 /* 0：只调遥测，关闭四路电机 PWM 和控制任务；1：启用电机控制。 */
-#define RC_MOTOR_OUTPUT_ENABLED 0
+#define RC_MOTOR_OUTPUT_ENABLED 1
 #if RC_MOTOR_OUTPUT_ENABLED != 0 && RC_MOTOR_OUTPUT_ENABLED != 1
 #error RC_MOTOR_OUTPUT_ENABLED must be 0 or 1
 #endif
