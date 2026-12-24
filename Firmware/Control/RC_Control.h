@@ -49,6 +49,7 @@ typedef struct {
     uint16_t motor_us[RC_MOTOR_COUNT]; /* 各电机的输出 PWM 脉宽（µs） */
     uint32_t gesture_start_ms;         /* 手势保持或台架等待的起始时间（ms） */
     uint8_t armed;                     /* 解锁状态，1 表示已解锁 */
+    uint8_t manual_lock;               /* 主动上锁后，回中和重连均不能自动解锁 */
     uint8_t signal_valid;              /* 指令有效标志，来源为遥控输入或本地台架指令 */
     uint8_t gesture;                   /* 遥控模式为手势状态，台架模式为测试进度 */
 } RC_Control_t;
@@ -72,8 +73,9 @@ void RC_Control_Disarm(RC_Control_t *control);
  * RC_RECEIVER_ENABLED=0 时忽略 input，改为水平目标、延时启动、固定基础油门
  * 的限时台架测试；故障锁存由 FlightControl 处理，停止后需复位重试。
  * 闭环输出由 FlightControl.c 生成，不再将摇杆直接混控到电机。
- * 回中油门 + 偏航右打满保持 1s 解锁；回中油门 + 偏航左打满保持 1s 上锁。
- * 解锁手势还要求横滚/俯仰居中；任一通道无效或超时立即上锁。
+ * 默认双杆回中保持 1s 自动就绪。任一通道无效或超时立即上锁并清除计时。
+ * 零油门偏航左满 1s 主动上锁。主动上锁后或要求手势时，零油门、横滚和
+ * 俯仰居中、偏航右满保持 1s 解锁。
  */
 
 void RC_Control_Update(RC_Control_t *control, const RC_Input_t *input, uint32_t now_ms);

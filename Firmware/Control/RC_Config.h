@@ -15,13 +15,22 @@
 
 /* 电机控制启用时，0：使用自动台架测试。
  * 注意：无需遥控器，上电等待后会自行启动电机；只用于固定测试架。
- * 1：使用接收机控制、手势解锁和失联检测。
+ * 1：使用接收机控制和失联检测，解锁方式见下方配置。
  */
 #ifndef RC_RECEIVER_ENABLED
-#define RC_RECEIVER_ENABLED    0
+#define RC_RECEIVER_ENABLED    1
 #endif
 #if RC_RECEIVER_ENABLED != 0 && RC_RECEIVER_ENABLED != 1
 #error RC_RECEIVER_ENABLED must be 0 or 1
+#endif
+
+/* 双回中遥控器：0 = 回中保持后自动就绪，1 = 必须偏航右打解锁。
+ * 主动偏航左打上锁后，两种模式均需右打解锁，防止松杆后自行解除手动锁。 */
+#ifndef RC_REQUIRE_ARM_GESTURE
+#define RC_REQUIRE_ARM_GESTURE 0
+#endif
+#if RC_REQUIRE_ARM_GESTURE != 0 && RC_REQUIRE_ARM_GESTURE != 1
+#error RC_REQUIRE_ARM_GESTURE must be 0 or 1
 #endif
 
 /* 无接收机台架测试参数 */
@@ -91,20 +100,20 @@
 
 /* 姿态/角速度闭环的目标值；PID 参数见 FlightControlConfig.h。 */
 /* 
- * 这三个宏用于 PID 调参时锁定飞控目标，横滚、俯仰和偏航可以分别设置。当前默认都是 1。
+ * 遥控模式下，设为 0 时跟随摇杆，设为 1 时锁定该轴目标，供 PID 调参使用。
  * 宏	                设为 1 时的目标
  * RC_TUNING_LOCK_ROLL	横滚角 0°
  * RC_TUNING_LOCK_PITCH	俯仰角 0°
  * RC_TUNING_LOCK_YAW	偏航角速度 0°/s
  */
 #ifndef RC_TUNING_LOCK_ROLL
-#define RC_TUNING_LOCK_ROLL     1
+#define RC_TUNING_LOCK_ROLL     0
 #endif
 #ifndef RC_TUNING_LOCK_PITCH
-#define RC_TUNING_LOCK_PITCH    1
+#define RC_TUNING_LOCK_PITCH    0
 #endif
 #ifndef RC_TUNING_LOCK_YAW
-#define RC_TUNING_LOCK_YAW      1
+#define RC_TUNING_LOCK_YAW      0
 #endif
 
 // #if (RC_TUNING_LOCK_ROLL != 0 && RC_TUNING_LOCK_ROLL != 1) || \

@@ -58,10 +58,10 @@ uint8_t FC_Control_Init(FC_Control_t *control, uint32_t cycle_clock_hz);
 /* 一次调用包含遥控解码、解锁、反馈检查、外环、内环和电机混控。
  * 必须串行调用；motor 输出位于 control->rc.motor_us，顺序为 M1..M4。
  * 不重复积分同一个 sequence；无新样本时保留修正量并重新应用油门。
- * 反馈/时序异常会停机上锁，恢复后需要重新手势解锁。
+ * 反馈/时序异常会停机上锁，恢复后需按 RC 配置重新满足解锁条件。
  * 无接收机台架模式下，启动后的故障停机锁存至复位；没有遥控恢复手势。
  * 总倾角达到停机阈值时锁存故障。扶正至解锁倾角内，油门为零、横滚/俯仰
- * 居中、偏航左满持续 FC_TIPOVER_CLEAR_HOLD_MS 才解除；之后仍须手势解锁。
+ * 居中、偏航左满持续 FC_TIPOVER_CLEAR_HOLD_MS 才解除，之后重新检查解锁条件。
  */
 
 void FC_Control_Update(FC_Control_t *control, const RC_Input_t *input,

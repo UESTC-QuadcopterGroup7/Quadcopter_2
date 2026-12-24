@@ -195,7 +195,7 @@ void RC_Control_Disarm(RC_Control_t *control)
 }
 
 /// @brief 更新控制目标、指令有效状态和解锁状态。
-/// @details 遥控模式下，解码接收机信号并处理解锁、上锁手势，信号无效时上锁。
+/// @details 遥控模式下，处理回中等待或手动解锁、上锁，信号无效时立即停机。
 ///          台架模式下，保持三轴目标为零，按等待时间和运行时限更新解锁状态与基础油门。
 ///          本函数先将四路待输出脉宽设为停机值，后续混控由 FlightControl 处理。
 /// @param[in,out] control 待更新的 RC 控制器状态，传入空指针时直接返回。
@@ -208,7 +208,10 @@ void RC_Control_Update(RC_Control_t *control, const RC_Input_t *input, uint32_t 
     uint8_t gesture = RC_GESTURE_NONE;
     if (control == 0) return;
     if (RC_Decode(input, now_ms, &control->command) == 0u) {
-        RC_Control_Init(control); /* 失联后重新收到信号，也必须重新手势解锁。 */
+        /* RC_Decode 已清空指令。中断就绪计时，但保留用户主动设置的锁。 */
+        control->signal_valid = 0u;
+        memset(&control->setpoint, 0, sizeof(control->setpoint));
+        RC_Control_Disarm(control);
         return;
     }
     control->signal_valid = 1u;
@@ -218,10 +221,16 @@ void RC_Control_Update(RC_Control_t *control, const RC_Input_t *input, uint32_t 
     if (control->command.throttle <= 0.0f) {
         if (control->armed != 0u && control->command.yaw <= -0.9f) {
             gesture = RC_GESTURE_DISARM;
-        } else if (control->armed == 0u && control->command.yaw >= 0.9f &&
+        } else if (control->armed == 0u &&
                    control->command.roll >= -0.1f && control->command.roll <= 0.1f &&
                    control->command.pitch >= -0.1f && control->command.pitch <= 0.1f) {
-            gesture = RC_GESTURE_ARM;
+            if (RC_REQUIRE_ARM_GESTURE || control->manual_lock != 0u) {
+                if (control->command.yaw >= 0.9f) gesture = RC_GESTURE_ARM;
+            } else if (control->command.yaw >= -0.1f && control->command.yaw <= 0.1f &&
+                       DecodeAxis(input->pulse_us[RC_THROTTLE_CHANNEL]) == 0.0f) {
+                /* 下半程也是零油门，只有真正回中才允许自动就绪。 */
+                gesture = RC_GESTURE_ARM;
+            }
         }
     }
     if (gesture == RC_GESTURE_NONE) {
@@ -231,6 +240,7 @@ void RC_Control_Update(RC_Control_t *control, const RC_Input_t *input, uint32_t 
         control->gesture_start_ms = now_ms;
     } else if ((uint32_t)(now_ms - control->gesture_start_ms) >= RC_ARM_HOLD_MS) {
         control->armed = (uint8_t)(gesture == RC_GESTURE_ARM);
+        control->manual_lock = (uint8_t)(gesture == RC_GESTURE_DISARM);
         control->gesture = RC_GESTURE_NONE;
     }
 
