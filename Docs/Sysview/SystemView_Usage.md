@@ -153,7 +153,7 @@ SystemView 依赖 `SEGGER RTT` 传输数据，因此调试探针必须是 `SEGGE
 - 应用名：`Quadcopter_uCOSII`
 - 设备名：`STM32F401RETx`
 - RAM Base：`0x20000000`
-- 系统描述中的中断项：`SysTick`、`TIM2`、`TIM4`
+- 接收机相关时序可查看 `SysTick` 和 `TIM2`（PA0 单线 PPM）。
 
 ### 4.4 下载方式必须是 J-Link
 

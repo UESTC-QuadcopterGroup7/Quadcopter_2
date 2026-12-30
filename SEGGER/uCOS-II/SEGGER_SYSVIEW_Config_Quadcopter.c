@@ -25,7 +25,6 @@ static void _cbSendSystemDesc(void) {
   SEGGER_SYSVIEW_SendSysDesc("I#14=PendSV");
   SEGGER_SYSVIEW_SendSysDesc("I#15=SysTick");
   SEGGER_SYSVIEW_SendSysDesc("I#44=TIM2");
-  SEGGER_SYSVIEW_SendSysDesc("I#46=TIM4");
 }
 
 void SEGGER_SYSVIEW_Conf(void) {

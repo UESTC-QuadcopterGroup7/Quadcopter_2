@@ -276,6 +276,9 @@ static void APPTaskCom(void *p_arg)
 #if FC_CONTROL_ENABLED
     uint32_t diagnostics_last_ms = 0u;
     float diagnostics[10];
+#if RC_RECEIVER_ENABLED
+    RC_Input_t ppm;
+#endif
     uint8_t i;
     OS_CPU_SR cpu_sr;
 #endif
@@ -298,6 +301,14 @@ static void APPTaskCom(void *p_arg)
             OS_EXIT_CRITICAL();
             /* 沿用通信任务发送，避免多个任务同时写 UART。 */
             ANO_SendFloats(0xF1u, diagnostics, 10u);
+#if RC_RECEIVER_ENABLED
+            /* F2 为 PPM 前四路间隔（µs），失联时发零，避免显示上次的油门。 */
+            IC_GetSnapshot(&ppm);
+            for (i = 0u; i < RC_CHANNEL_COUNT; ++i) {
+                diagnostics[i] = ppm.valid_mask == RC_ALL_CHANNELS_MASK ? (float)ppm.pulse_us[i] : 0.0f;
+            }
+            ANO_SendFloats(0xF2u, diagnostics, RC_CHANNEL_COUNT);
+#endif
         }
 #endif
         OSTimeDlyHMSM(0, 0, 0, 5);

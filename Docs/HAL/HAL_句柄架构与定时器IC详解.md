@@ -55,12 +55,11 @@
   - 双通道法：CH1 捕上升（`DIRECTTI`），CH2 捕下降（`INDIRECTTI`），两者时间直接相减，无需在回调里切极性。
 - 溢出处理：若 `t1 < t0`，说明跨周期，则宽度 `= t1 + (ARR+1) - t0`；`ARR` 可通过 `__HAL_TIM_GET_AUTORELOAD(htim)` 或初始化值获取。
 
-## 5. 与本项目代码的映射（TIM5 输入捕获）
-- 文件：`Firmware/Drivers/Receive_IC.c` 用 TIM5 测量遥控脉宽。原始代码在回调中用 `pow(2, i)` 与 `i*4` 判定通道与读值，容易混淆。已修正为：
-  - 用 `HAL_TIM_ACTIVE_CHANNEL_1..4` 比较 `htim->Channel`（确定中断源），
-  - 用 `TIM_CHANNEL_1..4` 读取值与控制通道，
-  - 切极性采用“停 → 设 → 启”的安全序列，
-  - 加入溢出处理与状态复位，保证连续脉宽测量稳定。
+## 5. 本项目的 TIM2 单线 PPM 输入捕获
+
+[`Receive_IC.c`](../../Firmware/Drivers/Receive_IC.c) 将 PA0 复用为 TIM2_CH1，定时器每微秒计数一次。回调用 `HAL_TIM_ACTIVE_CHANNEL_1` 判断中断源，用 `TIM_CHANNEL_1` 读取 CCR1。相邻上升沿计数值作 32 位无符号减法，跨回绕也能得到间隔，无需切换捕获极性。
+
+同步间隔划分帧边界。收到下一次同步且通道数、时序合格后，驱动才一次更新前四路及其共同的时间戳。检测到 CC1 过捕获会丢弃当前帧，等待重新同步。TIM5 仍用于软件 I2C 延时。
 
 ## 6. HAL 底层架构与优势
 - 分层清晰：

@@ -29,15 +29,3 @@ void TIM2_IRQHandler(void)
         HAL_TIM_IRQHandler(&htim2);
     }
 }
-
-extern TIM_HandleTypeDef htim4;
-void TIM4_IRQHandler(void)
-{
-    if (OSRunning == OS_TRUE) {
-        OSIntEnter();
-        HAL_TIM_IRQHandler(&htim4);
-        OSIntExit();
-    } else {
-        HAL_TIM_IRQHandler(&htim4);
-    }
-}

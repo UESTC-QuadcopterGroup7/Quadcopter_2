@@ -86,6 +86,21 @@
 #define RC_SIGNAL_TIMEOUT_MS   100u
 #define RC_ARM_HOLD_MS         1000u
 
+/* PA0 接收 PPM-SUM。默认按连续两帧的通道数识别，已知总路数时可直接指定。
+ * 所有通道都检查间隔，只有前 RC_CHANNEL_COUNT 路用于控制。 */
+#ifndef RC_PPM_CHANNELS
+#define RC_PPM_CHANNELS         0u
+#endif
+#define RC_PPM_MAX_CHANNELS    16u
+#define RC_PPM_SYNC_MIN_US     3000u
+#define RC_PPM_FRAME_MAX_US    40000u
+#if RC_PPM_CHANNELS != 0 && (RC_PPM_CHANNELS < RC_CHANNEL_COUNT || RC_PPM_CHANNELS > RC_PPM_MAX_CHANNELS)
+#error RC_PPM_CHANNELS must be 0 or a supported PPM frame channel count
+#endif
+#if RC_PPM_SYNC_MIN_US <= RC_VALID_MAX_US || RC_PPM_FRAME_MAX_US >= RC_SIGNAL_TIMEOUT_MS * 1000u
+#error Invalid PPM sync or frame timing
+#endif
+
 /* 自动回中油门：1000..1520 停机，1520..2000 线性映射为 0..1。
  * RC_THROTTLE_DIRECTION=-1 时先反向，再采用同一规则。 */
 #define RC_THROTTLE_START_US   (RC_PWM_MID_US + RC_DEADBAND_US)

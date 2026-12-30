@@ -3,21 +3,12 @@
 
 #include "RC_Control.h"
 
-// TIM2 CH1 -> PA0
-// TIM2 CH2 -> PA1
-// TIM2 CH3 -> PB10
-// TIM4 CH2 -> PB7
-
-#define IC_PORT_A GPIOA
-#define IC_PORT_B GPIOB
-
-#define IC_PIN_CH1 GPIO_PIN_0
-#define IC_PIN_CH2 GPIO_PIN_1
-#define IC_PIN_CH3 GPIO_PIN_10
-#define IC_PIN_CH4 GPIO_PIN_7
+/* PPM-SUM 单线输入，PA0 / AF1 / TIM2_CH1。 */
+#define PPM_INPUT_PORT GPIOA
+#define PPM_INPUT_PIN  GPIO_PIN_0
 
 void IC_Init(void);
-/* 中断只写接收数据；电机由控制任务统一更新。 */
+/* 沿用调试变量名，保存上次完整 PPM 帧的前四路间隔。有效性以快照为准。 */
 extern volatile uint16_t PWM_IN_Wid[RC_CHANNEL_COUNT];
 void IC_GetSnapshot(RC_Input_t *input);
 

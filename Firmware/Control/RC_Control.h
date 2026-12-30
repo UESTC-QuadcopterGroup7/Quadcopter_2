@@ -21,7 +21,7 @@ typedef enum {
 
 /* 接收机采集快照，按通道下标存放脉宽和更新时间。 */
 typedef struct {
-    uint16_t pulse_us[RC_CHANNEL_COUNT];   /* 各通道最近一次采集的 PWM 脉宽（µs） */
+    uint16_t pulse_us[RC_CHANNEL_COUNT];   /* 同一 PPM 帧的前四路通道值（µs） */
     uint32_t updated_ms[RC_CHANNEL_COUNT]; /* 各通道的 HAL_GetTick() 更新时间（ms） */
     uint8_t valid_mask;                    /* 第 i 位为 1 表示通道 i 的采集数据有效 */
 } RC_Input_t;
